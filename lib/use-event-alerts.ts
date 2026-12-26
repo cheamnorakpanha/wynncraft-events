@@ -1,13 +1,18 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
+  claimChime,
   claimPermissionQuestion,
   claimRun,
   getAlerts,
+  getIsSoundOn,
   getServerAlerts,
+  getServerIsSoundOn,
   setAlert,
+  setIsSoundOn,
   subscribeToAlerts,
   type AlertEvent,
 } from "@/lib/alerts-store";
+import { isSoundReady, playChime, unlockSound } from "@/lib/chime";
 import type { ScheduledWorldEvent } from "@/types/world-events";
 
 const ALERT_BEFORE_MS = 60 * 1000;
@@ -32,9 +37,13 @@ function getProblem(): string | null {
 }
 
 /** Returns false when the browser refuses, as Chrome on Android does. */
-function sendNotification(title: string, tag: string): boolean {
+function sendNotification(
+  title: string,
+  tag: string,
+  silent: boolean,
+): boolean {
   try {
-    const notification = new Notification(title, { tag });
+    const notification = new Notification(title, { tag, silent });
     notification.onclick = () => {
       window.focus();
       notification.close();
@@ -61,6 +70,11 @@ export function useEventAlerts(
     getAlerts,
     getServerAlerts,
   );
+  const isSoundOn = useSyncExternalStore(
+    subscribeToAlerts,
+    getIsSoundOn,
+    getServerIsSoundOn,
+  );
   const [messages, setMessages] = useState<PageMessage[]>([]);
   const [isRefused, setIsRefused] = useState(false);
   const hasExplained = useRef(false);
@@ -73,14 +87,28 @@ export function useEventAlerts(
   }
 
   useEffect(() => {
+    window.addEventListener("click", unlockSound, true);
+    window.addEventListener("keydown", unlockSound, true);
+    return () => {
+      window.removeEventListener("click", unlockSound, true);
+      window.removeEventListener("keydown", unlockSound, true);
+    };
+  }, []);
+
+  useEffect(() => {
     async function alertFor(event: ScheduledWorldEvent) {
       const startsAt = Date.parse(event.schedule);
       if (!(await claimRun(event.internalName, startsAt, Date.now()))) return;
 
+      const canChime = getIsSoundOn() && (await isSoundReady());
+      if (canChime && (await claimChime(Date.now()))) playChime();
+      // Leave the system's own sound on only as a stand-in for our chime.
+      const isSilent = canChime || !getIsSoundOn();
+
       const text = describeStart(event.name, startsAt - Date.now());
       const id = `${event.internalName}@${startsAt}`;
       if (getProblem() === null) {
-        if (sendNotification(text, id)) return;
+        if (sendNotification(text, id, isSilent)) return;
         setIsRefused(true);
       }
       showMessage({ id, text: `${text}.` });
@@ -120,6 +148,13 @@ export function useEventAlerts(
     }
   }
 
+  async function toggleSound() {
+    const isOn = !getIsSoundOn();
+    setIsSoundOn(isOn);
+    // Play it once, so people know what to listen for.
+    if (isOn && (await isSoundReady())) playChime();
+  }
+
   function dismissMessage(id: string) {
     setMessages((current) => current.filter((message) => message.id !== id));
   }
@@ -127,6 +162,8 @@ export function useEventAlerts(
   return {
     alerts,
     toggleAlert,
+    isSoundOn,
+    toggleSound,
     messages,
     dismissMessage,
     getProblem: () =>

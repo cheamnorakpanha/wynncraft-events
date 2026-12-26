@@ -9,6 +9,9 @@ export interface AlertEvent {
 const ALERTS_KEY = "wynncraft-events:alerts";
 const ASKED_KEY = "wynncraft-events:asked-permission";
 const NOTIFIED_KEY = "wynncraft-events:notified-runs";
+const SOUND_KEY = "wynncraft-events:sound";
+const LAST_CHIME_KEY = "wynncraft-events:last-chime";
+const CHIME_GAP_MS = 3 * 1000;
 const FORGET_AFTER_MS = 60 * 60 * 1000;
 
 const NO_ALERTS: AlertEvent[] = [];
@@ -79,6 +82,37 @@ export function setAlert(alert: AlertEvent, isOn: boolean) {
   listeners.forEach((listener) => listener());
 }
 
+/** On unless it was turned off. */
+export function getIsSoundOn(): boolean {
+  return read(SOUND_KEY) !== "off";
+}
+
+export function getServerIsSoundOn(): boolean {
+  return true;
+}
+
+export function setIsSoundOn(isOn: boolean) {
+  write(SOUND_KEY, isOn ? "on" : "off");
+  listeners.forEach((listener) => listener());
+}
+
+/** Stops two open tabs from running this at the same time. */
+async function withLock(claim: () => boolean): Promise<boolean> {
+  return navigator.locks
+    ? navigator.locks.request("wynncraft-events", claim)
+    : claim();
+}
+
+/** True for the first alert of a group, so alerts together chime once. */
+export function claimChime(now: number): Promise<boolean> {
+  return withLock(() => {
+    const last = Number(read(LAST_CHIME_KEY) ?? 0);
+    if (Math.abs(now - last) < CHIME_GAP_MS) return false;
+    write(LAST_CHIME_KEY, String(now));
+    return true;
+  });
+}
+
 /** True the first time only, so the permission question appears once. */
 export function claimPermissionQuestion(): boolean {
   if (read(ASKED_KEY) !== null) return false;
@@ -86,16 +120,13 @@ export function claimPermissionQuestion(): boolean {
   return true;
 }
 
-/**
- * True for the first caller for this run, and false ever after. The lock stops
- * two open tabs from both being first.
- */
-export async function claimRun(
+/** True for the first caller for this run, and false ever after. */
+export function claimRun(
   id: string,
   startsAt: number,
   now: number,
 ): Promise<boolean> {
-  const claim = () => {
+  return withLock(() => {
     const value = parse(read(NOTIFIED_KEY));
     const runs: Record<string, number> =
       typeof value === "object" && value !== null
@@ -111,8 +142,5 @@ export async function claimRun(
       JSON.stringify({ ...Object.fromEntries(recent), [key]: startsAt }),
     );
     return true;
-  };
-  return navigator.locks
-    ? navigator.locks.request(NOTIFIED_KEY, claim)
-    : claim();
+  });
 }

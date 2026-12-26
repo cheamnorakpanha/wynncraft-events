@@ -5,12 +5,16 @@ import type { PageMessage } from "@/lib/use-event-alerts";
 export function AlertsPanel({
   alerts,
   problem,
+  isSoundOn,
   onTurnOff,
+  onToggleSound,
 }: {
   alerts: AlertEvent[];
   /** Why browser notifications can't be used, if they can't. */
   problem: string | null;
+  isSoundOn: boolean;
   onTurnOff: (alert: AlertEvent) => void;
+  onToggleSound: () => void;
 }) {
   if (alerts.length === 0) return null;
 
@@ -40,6 +44,30 @@ export function AlertsPanel({
           </li>
         ))}
       </ul>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={isSoundOn}
+        onClick={onToggleSound}
+        className="mt-2 flex w-full cursor-pointer items-center justify-between gap-3 border-t border-line pt-3 pb-1"
+      >
+        Sound
+        <span className="flex items-center gap-2 font-bold">
+          {isSoundOn ? "On" : "Off"}
+          <span
+            aria-hidden="true"
+            className={`flex h-6 w-11 border-2 p-0.5 ${
+              isSoundOn
+                ? "justify-end border-accent bg-accent"
+                : "border-muted/60 bg-background"
+            }`}
+          >
+            <span
+              className={`h-full w-4 ${isSoundOn ? "bg-background" : "bg-muted"}`}
+            />
+          </span>
+        </span>
+      </button>
       <p className="mt-2 text-base leading-snug text-muted">
         Keep this site open in a tab to get alerts, 1 minute before each start.
       </p>

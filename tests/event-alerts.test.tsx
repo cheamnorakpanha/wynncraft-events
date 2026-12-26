@@ -7,6 +7,7 @@ import {
 } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { WorldEventsList } from "@/components/world-events-list";
+import { isSoundReady, playChime } from "@/lib/chime";
 import {
   makeEvent,
   MINUTE,
@@ -17,7 +18,14 @@ import {
   wait,
 } from "./helpers";
 
+vi.mock("@/lib/chime", () => ({
+  unlockSound: vi.fn(),
+  isSoundReady: vi.fn(),
+  playChime: vi.fn(),
+}));
+
 const sent: string[] = [];
+const silent: (boolean | null | undefined)[] = [];
 let answer: NotificationPermission;
 const requestPermission = vi.fn();
 
@@ -25,14 +33,18 @@ class MockNotification {
   static permission: NotificationPermission = "default";
   static requestPermission = requestPermission;
   onclick = null;
-  constructor(title: string) {
+  constructor(title: string, options?: NotificationOptions) {
     sent.push(title);
+    silent.push(options?.silent);
   }
   close() {}
 }
 
 beforeEach(() => {
   sent.length = 0;
+  silent.length = 0;
+  vi.mocked(playChime).mockReset();
+  vi.mocked(isSoundReady).mockReset().mockResolvedValue(true);
   answer = "granted";
   MockNotification.permission = "default";
   requestPermission.mockReset();
@@ -229,4 +241,58 @@ test("shows an alert on the page when the browser refuses to notify", async () =
     "Spiders starts in 30 seconds.",
   );
   expect(screen.getByText(/doesn't allow notifications/)).toBeTruthy();
+});
+
+function getSoundSwitch() {
+  return screen.getByRole("switch", { name: /sound/i });
+}
+
+test("chimes once for alerts at the same moment, without a second sound", async () => {
+  replyWith([makeEvent("One", 3 * MINUTE), makeEvent("Two", 3 * MINUTE)]);
+  await open();
+  await press(getBell("One"));
+  await press(getBell("Two"));
+  expect(playChime).not.toHaveBeenCalled();
+
+  await wait(2 * MINUTE);
+  expect(sent).toHaveLength(2);
+  expect(playChime).toHaveBeenCalledTimes(1);
+  expect(silent).toEqual([true, true]);
+});
+
+test("chimes for alerts shown on the page too", async () => {
+  answer = "denied";
+  replyWith([makeEvent("Spiders", 31 * SECOND)]);
+  await open();
+  await press(getBell("Spiders"));
+  expect(playChime).toHaveBeenCalledTimes(1);
+});
+
+test("the sound can be turned off, and that is remembered", async () => {
+  replyWith([makeEvent("Spiders", 3 * MINUTE)]);
+  await open();
+  await press(getBell("Spiders"));
+  expect(getSoundSwitch().getAttribute("aria-checked")).toBe("true");
+  await press(getSoundSwitch());
+  cleanup();
+  await open();
+  expect(getSoundSwitch().getAttribute("aria-checked")).toBe("false");
+
+  await wait(2 * MINUTE);
+  expect(sent).toHaveLength(1);
+  expect(silent).toEqual([true]);
+  expect(playChime).not.toHaveBeenCalled();
+
+  // Turning it back on plays it once.
+  await press(getSoundSwitch());
+  expect(playChime).toHaveBeenCalledTimes(1);
+});
+
+test("leaves the system sound on while the browser blocks the chime", async () => {
+  vi.mocked(isSoundReady).mockResolvedValue(false);
+  replyWith([makeEvent("Spiders", 31 * SECOND)]);
+  await open();
+  await press(getBell("Spiders"));
+  expect(playChime).not.toHaveBeenCalled();
+  expect(silent).toEqual([false]);
 });

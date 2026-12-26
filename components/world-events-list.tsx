@@ -32,8 +32,15 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
 export function WorldEventsList() {
   const { events, filterOptions, failed, now, retry } = useWorldEvents();
   const [filters, setFilters] = useState(NO_FILTERS);
-  const { alerts, toggleAlert, messages, dismissMessage, getProblem } =
-    useEventAlerts(events, now);
+  const {
+    alerts,
+    toggleAlert,
+    isSoundOn,
+    toggleSound,
+    messages,
+    dismissMessage,
+    getProblem,
+  } = useEventAlerts(events, now);
 
   if (!events) {
     return failed ? (
@@ -93,7 +100,9 @@ export function WorldEventsList() {
           <AlertsPanel
             alerts={alerts}
             problem={getProblem()}
+            isSoundOn={isSoundOn}
             onTurnOff={toggleAlert}
+            onToggleSound={toggleSound}
           />
         </div>
         {upcoming.length === 0 ? (
