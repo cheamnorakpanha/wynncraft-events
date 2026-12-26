@@ -1,3 +1,4 @@
+import { AlertBell } from "@/components/alert-bell";
 import { EventArt } from "@/components/event-art";
 import {
   DifficultyIcon,
@@ -20,6 +21,8 @@ export function WorldEventCard({
   isNext,
   isSoon,
   isWide,
+  isAlertOn,
+  onToggleAlert,
   className = "",
 }: {
   event: ScheduledWorldEvent;
@@ -30,6 +33,8 @@ export function WorldEventCard({
   isSoon: boolean;
   /** The card fills the row, so the name goes beside the countdown. */
   isWide: boolean;
+  isAlertOn: boolean;
+  onToggleAlert: () => void;
   className?: string;
 }) {
   const remaining = Date.parse(event.schedule) - now;
@@ -102,6 +107,12 @@ export function WorldEventCard({
         </div>
       </div>
       <WorldEventDetails event={event} />
+      <AlertBell
+        eventName={event.name}
+        isOn={isAlertOn}
+        onToggle={onToggleAlert}
+        className="absolute top-4 right-5"
+      />
     </li>
   );
 }

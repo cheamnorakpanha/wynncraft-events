@@ -1,82 +1,18 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
-import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { WorldEventsList } from "@/components/world-events-list";
-import type {
-  ScheduledWorldEvent,
-  WorldEventsResponse,
-} from "@/types/world-events";
-
-const START = Date.parse("2026-01-01T12:00:00Z");
-const SECOND = 1000;
-const MINUTE = 60 * SECOND;
-/** Longer than any refresh delay after the mock data expires. */
-const ONE_REFRESH = 2 * MINUTE + 5 * SECOND;
-
-function makeEvent(name: string, startsInMs: number): ScheduledWorldEvent {
-  const position = { x: 1, y: 2, z: 3 };
-  return {
-    name,
-    internalName: name.toLowerCase(),
-    lore: "Mock lore",
-    difficulty: "EASY",
-    level: 10,
-    length: "SHORT",
-    rewardPerLevel: { "1": ["Mock reward"] },
-    requirements: [],
-    location: [
-      {
-        event: position,
-        spawn: position,
-        reward: position,
-        radius: 1,
-        spawnRadius: 1,
-      },
-    ],
-    schedule: new Date(START + startsInMs).toISOString(),
-  };
-}
-
-const fetchMock = vi.fn<typeof fetch>();
-
-/** Each request gets the current reply, with data that lasts 2 minutes. */
-function replyWith(events: ScheduledWorldEvent[]) {
-  fetchMock.mockImplementation(async () => {
-    const body: WorldEventsResponse = {
-      events,
-      filterOptions: { difficulties: ["EASY"], lengths: ["SHORT"] },
-      expiresAt: Date.now() + 2 * MINUTE,
-    };
-    return Response.json(body);
-  });
-}
-
-function replyWithError() {
-  fetchMock.mockImplementation(async () =>
-    Response.json({ error: "Mock error" }, { status: 502 }),
-  );
-}
-
-function shownEvents(): string[] {
-  return screen
-    .queryAllByRole("heading", { level: 3 })
-    .map((heading) => heading.textContent ?? "");
-}
-
-async function wait(ms: number) {
-  await act(() => vi.advanceTimersByTimeAsync(ms));
-}
-
-beforeEach(() => {
-  vi.useFakeTimers({ now: START });
-  vi.stubGlobal("fetch", fetchMock);
-});
-
-afterEach(() => {
-  cleanup();
-  vi.useRealTimers();
-  vi.unstubAllGlobals();
-  fetchMock.mockReset();
-});
+import {
+  fetchMock,
+  makeEvent,
+  MINUTE,
+  ONE_REFRESH,
+  replyWith,
+  replyWithError,
+  SECOND,
+  shownEvents,
+  START,
+  wait,
+} from "./helpers";
 
 test("removes an event when its start time passes, and not before", async () => {
   replyWith([makeEvent("First", 30 * SECOND), makeEvent("Second", MINUTE)]);

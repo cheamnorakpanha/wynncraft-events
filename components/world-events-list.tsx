@@ -1,9 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { AlertsPanel, PageMessages } from "@/components/alerts-panel";
 import { WorldEventCard } from "@/components/world-event-card";
 import { WorldEventFilters } from "@/components/world-event-filters";
 import { matchesFilters, NO_FILTERS } from "@/lib/filters";
+import { useEventAlerts } from "@/lib/use-event-alerts";
 import { useWorldEvents } from "@/lib/use-world-events";
 import type { ScheduledWorldEvent } from "@/types/world-events";
 
@@ -30,6 +32,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
 export function WorldEventsList() {
   const { events, filterOptions, failed, now, retry } = useWorldEvents();
   const [filters, setFilters] = useState(NO_FILTERS);
+  const { alerts, toggleAlert, messages, dismissMessage, getProblem } =
+    useEventAlerts(events, now);
 
   if (!events) {
     return failed ? (
@@ -80,11 +84,18 @@ export function WorldEventsList() {
         </p>
       )}
       <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
-        <WorldEventFilters
-          filters={filters}
-          options={filterOptions}
-          onChange={setFilters}
-        />
+        <div className="space-y-4 lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:[scrollbar-width:none]">
+          <WorldEventFilters
+            filters={filters}
+            options={filterOptions}
+            onChange={setFilters}
+          />
+          <AlertsPanel
+            alerts={alerts}
+            problem={getProblem()}
+            onTurnOff={toggleAlert}
+          />
+        </div>
         {upcoming.length === 0 ? (
           // After a failed refresh we don't know that, and the alert says so.
           !failed && <p role="status">Nothing starting soon.</p>
@@ -108,6 +119,12 @@ export function WorldEventsList() {
                     isNext={isNext}
                     isSoon={isSoon(event)}
                     isWide={isNext && nextCount === 1}
+                    isAlertOn={alerts.some(
+                      ({ id }) => id === event.internalName,
+                    )}
+                    onToggleAlert={() =>
+                      toggleAlert({ id: event.internalName, name: event.name })
+                    }
                     className={getCardSpan(isNext, nextCount)}
                   />
                 )),
@@ -116,6 +133,7 @@ export function WorldEventsList() {
           </ul>
         )}
       </div>
+      <PageMessages messages={messages} onDismiss={dismissMessage} />
     </>
   );
 }

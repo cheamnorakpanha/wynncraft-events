@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { mergeEvents, type TrackedEvent } from "@/lib/merge-events";
+import { startTicker } from "@/lib/ticker";
 import type {
   ScheduledWorldEvent,
   WorldEventFilterOptions,
@@ -96,10 +97,10 @@ export function useWorldEvents() {
     }
 
     load();
-    const timer = setInterval(tick, SECOND);
+    const stopTicker = startTicker(tick);
     return () => {
       cancelled = true;
-      clearInterval(timer);
+      stopTicker();
     };
   }, [attempt]);
 
