@@ -8,6 +8,8 @@ import type {
 } from "@/types/world-events";
 
 const RETRY_DELAY_MS = 60 * 1000;
+const MIN_REFRESH_MS = 10 * 1000;
+const MAX_REFRESH_MS = 2 * 60 * 1000;
 
 async function fetchWorldEvents(): Promise<WorldEventsResponse> {
   const response = await fetch("/api/world-events", { cache: "no-store" });
@@ -18,8 +20,13 @@ async function fetchWorldEvents(): Promise<WorldEventsResponse> {
 }
 
 /** Just after the data expires, spread out so visitors don't all ask at once. */
-function getRefreshDelay(refreshInMs: number): number {
-  return refreshInMs + 1000 + Math.random() * 2000;
+function getRefreshDelay(expiresAt: number): number {
+  // The limits keep refreshing sensible if the visitor's clock is wrong.
+  const untilExpiry = Math.min(
+    MAX_REFRESH_MS,
+    Math.max(MIN_REFRESH_MS, expiresAt - Date.now()),
+  );
+  return untilExpiry + 1000 + Math.random() * 2000;
 }
 
 /**
@@ -57,7 +64,7 @@ export function WorldEventsList() {
         setNow(Date.now());
         setEvents(data.events);
         setFailed(false);
-        delay = getRefreshDelay(data.refreshInMs);
+        delay = getRefreshDelay(data.expiresAt);
       } catch {
         if (cancelled) return;
         setFailed(true);

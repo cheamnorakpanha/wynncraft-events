@@ -2,6 +2,7 @@ import { cacheLife } from "next/cache";
 import type {
   ScheduledWorldEvent,
   WorldEvent,
+  WorldEventsResponse,
 } from "@/types/world-events";
 
 const API_URL = "https://api.wynncraft.com/v3/map/world-events";
@@ -16,11 +17,7 @@ const MIN_CACHE_SECONDS = 5;
  * minute before they start. So we cache until its data expires rather than for
  * a fixed 2 minutes, which would add our delay on top of theirs.
  */
-export async function getScheduledWorldEvents(): Promise<{
-  events: ScheduledWorldEvent[];
-  /** When the API's data expires, in epoch milliseconds. */
-  expiresAt: number;
-}> {
+export async function getScheduledWorldEvents(): Promise<WorldEventsResponse> {
   "use cache";
 
   const response = await fetch(API_URL, { signal: AbortSignal.timeout(10_000) });

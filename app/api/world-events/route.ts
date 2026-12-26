@@ -1,19 +1,20 @@
 import { connection } from "next/server";
 import { getScheduledWorldEvents } from "@/lib/world-events";
-import type { WorldEventsResponse } from "@/types/world-events";
 
 export async function GET() {
   // Run per request, so the build never depends on the Wynncraft API.
   await connection();
 
   try {
-    const { events, expiresAt } = await getScheduledWorldEvents();
-    // Sent as a duration so it doesn't depend on the visitor's clock.
-    const body: WorldEventsResponse = {
-      events,
-      refreshInMs: Math.max(0, expiresAt - Date.now()),
-    };
-    return Response.json(body);
+    const data = await getScheduledWorldEvents();
+    // Lets Vercel's CDN share one response between all visitors until the data
+    // expires. The in-memory cache alone isn't shared between its servers.
+    const secondsLeft = Math.floor((data.expiresAt - Date.now()) / 1000);
+    return Response.json(data, {
+      headers: {
+        "Cache-Control": `public, max-age=0, s-maxage=${Math.max(1, secondsLeft)}`,
+      },
+    });
   } catch (error) {
     console.error("Failed to load world events:", error);
     return Response.json(

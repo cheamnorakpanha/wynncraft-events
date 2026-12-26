@@ -39,6 +39,6 @@ export type ScheduledWorldEvent = WorldEvent & { schedule: string };
 /** Response of our own /api/world-events route. */
 export interface WorldEventsResponse {
   events: ScheduledWorldEvent[];
-  /** How long until newer data should be available. */
-  refreshInMs: number;
+  /** When newer data should be available, in epoch milliseconds. */
+  expiresAt: number;
 }
