@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Wynncraft Events",
-  description: "Wynncraft events",
+  description: "Upcoming Wynncraft world events with live countdowns",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
