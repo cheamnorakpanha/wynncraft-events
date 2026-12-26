@@ -1,6 +1,6 @@
 # wynncraft-events
 
-A Next.js (App Router) + TypeScript + Tailwind CSS project. It lists upcoming Wynncraft world events, soonest first, with live countdowns, and the active guild season. World event data comes from the Wynncraft API (`/v3/map/world-events`), which refreshes every 2 minutes; `app/api/world-events` caches it until it expires. The season comes from `/v3/guild/seasons`, cached for 10 minutes by `app/api/guild-season`.
+A Next.js (App Router) + TypeScript + Tailwind CSS project. It lists upcoming Wynncraft world events, soonest first, with live countdowns. Data comes from the Wynncraft API (`/v3/map/world-events`), which refreshes every 2 minutes; `app/api/world-events` caches it until it expires.
 
 ## Getting started
 

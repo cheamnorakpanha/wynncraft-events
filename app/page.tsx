@@ -1,4 +1,3 @@
-import { GuildSeasonBanner } from "@/components/guild-season-banner";
 import { NightScene } from "@/components/night-scene";
 import { WorldEventsList } from "@/components/world-events-list";
 
@@ -18,7 +17,6 @@ export default function Home() {
         </div>
       </header>
       <div className="relative mx-auto w-full max-w-6xl px-4 pt-2 pb-12">
-        <GuildSeasonBanner />
         <WorldEventsList />
       </div>
     </main>
