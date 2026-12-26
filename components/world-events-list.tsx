@@ -7,6 +7,8 @@ import type {
   WorldEventsResponse,
 } from "@/types/world-events";
 
+const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
+
 async function fetchWorldEvents(): Promise<ScheduledWorldEvent[]> {
   const response = await fetch("/api/world-events", { cache: "no-store" });
   if (!response.ok) {
@@ -35,6 +37,8 @@ export function WorldEventsList() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- state is only set after the request
     load();
+    const timer = setInterval(load, REFRESH_INTERVAL_MS);
+    return () => clearInterval(timer);
   }, [load]);
 
   useEffect(() => {
@@ -66,19 +70,27 @@ export function WorldEventsList() {
 
   const upcoming = events.filter((event) => Date.parse(event.schedule) > now);
 
-  if (upcoming.length === 0) {
-    return <p role="status">Nothing starting soon.</p>;
-  }
-
   return (
-    <ul className="space-y-3">
-      {upcoming.map((event) => (
-        <WorldEventCard
-          key={`${event.internalName}-${event.schedule}`}
-          event={event}
-          now={now}
-        />
-      ))}
-    </ul>
+    <>
+      {failed && (
+        <p role="alert" className="mb-4 text-sm">
+          Couldn&apos;t refresh, so this list may be out of date. Trying again
+          within 2 minutes.
+        </p>
+      )}
+      {upcoming.length === 0 ? (
+        <p role="status">Nothing starting soon.</p>
+      ) : (
+        <ul className="space-y-3">
+          {upcoming.map((event) => (
+            <WorldEventCard
+              key={`${event.internalName}-${event.schedule}`}
+              event={event}
+              now={now}
+            />
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
