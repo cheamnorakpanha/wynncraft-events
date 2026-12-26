@@ -4,14 +4,16 @@ A Next.js (App Router) + TypeScript + Tailwind CSS project. It lists upcoming Wy
 
 ## Getting started
 
+This project uses [pnpm](https://pnpm.io). If you don't have it, run `corepack enable` first.
+
 ```bash
-npm install
-npm run dev
+pnpm install
+pnpm dev
 ```
 
 Then open http://localhost:3000.
 
-Other scripts: `npm run build`, `npm start`, `npm run lint`.
+Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`.
 
 ## Structure
 
