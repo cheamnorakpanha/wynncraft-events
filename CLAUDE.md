@@ -36,4 +36,5 @@ Use pnpm, not npm.
 
 - Work on the `develop` branch.
 - Commit in small steps.
+- Before pushing to `develop` or `main`, ask for confirmation first, every time.
 - Never force push.
