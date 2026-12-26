@@ -1,3 +1,4 @@
+import { WorldEventDetails } from "@/components/world-event-details";
 import { formatCountdown, formatLabel } from "@/lib/format";
 import type { ScheduledWorldEvent } from "@/types/world-events";
 
@@ -37,6 +38,7 @@ export function WorldEventCard({
           </time>
         </p>
       </div>
+      <WorldEventDetails event={event} />
     </li>
   );
 }

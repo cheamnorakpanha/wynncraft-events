@@ -1,3 +1,5 @@
+import type { WorldEventRequirement } from "@/types/world-events";
+
 /** 65000 -> "1:05", 3665000 -> "1:01:05" */
 export function formatCountdown(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -12,4 +14,15 @@ export function formatCountdown(ms: number): string {
 /** "MEDIUM" -> "Medium" */
 export function formatLabel(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();
+}
+
+export function formatRequirement(requirement: WorldEventRequirement): string {
+  switch (requirement.type) {
+    case "COMBAT_LEVEL":
+      return `Combat level ${requirement.value}`;
+    case "QUEST":
+    case "GLOBAL_QUEST":
+      // The API leaves a stray in-game symbol in some names ("The Lost֎").
+      return `Quest: ${requirement.value.replace("֎", "")}`;
+  }
 }
