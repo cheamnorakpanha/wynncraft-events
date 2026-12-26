@@ -6,7 +6,7 @@ const credits = [
   },
   { label: "Based on", name: "Wynncraft", href: "https://wynncraft.com" },
   { label: "Built on", name: "Minecraft", href: "https://www.minecraft.net" },
-  { label: "Powered by", name: "Vercel", href: "https://vercel.com" },
+  { label: "Powered by", name: "Netlify", href: "https://www.netlify.com" },
 ];
 
 export function SiteFooter() {
