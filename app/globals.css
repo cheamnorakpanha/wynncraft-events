@@ -3,7 +3,9 @@
 :root {
   --background: #1a192b; /* twilight */
   --panel: #252339;
-  --panel-top: #35315a;
+  --art-sky: #433c70;
+  --art-back: #38325f;
+  --art-front: #6c6496;
   --line: #57527a;
   --foreground: #f3ecdc; /* parchment */
   --muted: #c6bfd3;
@@ -73,14 +75,94 @@ body {
   position: absolute;
   inset: var(--frame);
   z-index: -1;
-  background: linear-gradient(var(--panel-top), var(--panel) 7rem);
+  background: var(--panel);
   clip-path: var(--shape);
 }
 
 .notice-soon {
   --panel: #263432;
-  --panel-top: #38533c;
+  --art-sky: #3c5f45;
+  --art-back: #30493b;
+  --art-front: #5f8f61;
   background: var(--accent);
+}
+
+/* The picture along the top of a notice, following its stepped corners. */
+.notice-art {
+  position: absolute;
+  inset: var(--frame) var(--frame) auto;
+  z-index: -1;
+  background: var(--art-sky);
+  clip-path: polygon(
+    calc(var(--s) * 2) 0,
+    calc(100% - var(--s) * 2) 0,
+    calc(100% - var(--s) * 2) var(--s),
+    calc(100% - var(--s)) var(--s),
+    calc(100% - var(--s)) calc(var(--s) * 2),
+    100% calc(var(--s) * 2),
+    100% 100%,
+    0 100%,
+    0 calc(var(--s) * 2),
+    var(--s) calc(var(--s) * 2),
+    var(--s) var(--s),
+    calc(var(--s) * 2) var(--s)
+  );
+}
+
+/* Carved-block lettering for the page title. */
+.title-block {
+  text-shadow:
+    0 0.025em 0 #a79fc4,
+    0 0.05em 0 #857cab,
+    0 0.075em 0 #655c8f,
+    0 0.1em 0 #4a4273,
+    0 0.16em 0 #1a192b;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+.twinkle {
+  opacity: 0.75;
+  animation: twinkle 6s ease-in-out infinite;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-90px);
+  }
+  to {
+    transform: translateX(90px);
+  }
+}
+
+.drift {
+  animation: drift 40s ease-in-out infinite alternate;
+}
+
+@keyframes firefly {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  60% {
+    opacity: 0.3;
+    transform: translate(14px, -18px);
+  }
+  80% {
+    opacity: 0.8;
+  }
+}
+
+.firefly {
+  animation: firefly 9s ease-in-out infinite;
 }
 
 @keyframes beacon {
@@ -94,7 +176,10 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .beacon-light {
+  .beacon-light,
+  .twinkle,
+  .drift,
+  .firefly {
     animation: none;
   }
 }

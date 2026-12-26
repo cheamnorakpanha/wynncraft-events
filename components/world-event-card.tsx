@@ -1,3 +1,4 @@
+import { EventArt } from "@/components/event-art";
 import {
   DifficultyIcon,
   HourglassIcon,
@@ -31,12 +32,13 @@ export function WorldEventCard({
 
   return (
     <li
-      className={`notice p-5 ${isNext ? "sm:p-7" : ""} ${
+      className={`notice px-5 pb-5 ${isNext ? "sm:px-7 sm:pb-7" : ""} ${
         isSoon ? "notice-soon" : ""
       } ${className}`}
     >
+      <EventArt event={event} className={isWide ? "h-20 sm:h-28" : "h-20"} />
       <div
-        className={`grid grid-cols-[1fr_auto] gap-x-3 gap-y-4 ${
+        className={`grid ${isWide ? "pt-24 sm:pt-32" : "pt-24"} grid-cols-[1fr_auto] gap-x-3 gap-y-4 ${
           isWide ? "sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-x-8" : ""
         }`}
       >
