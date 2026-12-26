@@ -11,6 +11,14 @@ export function formatCountdown(ms: number): string {
     : `${minutes}:${seconds}`;
 }
 
+/** Like formatCountdown, but a day or more reads "49d 22h 6m". */
+export function formatLongCountdown(ms: number): string {
+  const minutes = Math.floor(ms / 60_000);
+  const days = Math.floor(minutes / 1440);
+  if (days < 1) return formatCountdown(ms);
+  return `${days}d ${Math.floor((minutes % 1440) / 60)}h ${minutes % 60}m`;
+}
+
 /** "MEDIUM" -> "Medium" */
 export function formatLabel(value: string): string {
   return value.charAt(0) + value.slice(1).toLowerCase();

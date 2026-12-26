@@ -15,7 +15,8 @@ const grenzeGotisch = Grenze_Gotisch({
 
 export const metadata: Metadata = {
   title: "Wynncraft Events",
-  description: "Upcoming Wynncraft world events with live countdowns",
+  description: 
+    "Upcoming Wynncraft world events and the current guild season, with live countdowns",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
