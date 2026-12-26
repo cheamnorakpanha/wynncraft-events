@@ -1,36 +1,74 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { WorldEventCard } from "@/components/world-event-card";
 import type {
   ScheduledWorldEvent,
   WorldEventsResponse,
 } from "@/types/world-events";
 
+async function fetchWorldEvents(): Promise<ScheduledWorldEvent[]> {
+  const response = await fetch("/api/world-events", { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`World events request failed with ${response.status}`);
+  }
+  const data: WorldEventsResponse = await response.json();
+  return data.events;
+}
+
 export function WorldEventsList() {
   const [events, setEvents] = useState<ScheduledWorldEvent[] | null>(null);
+  const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(0);
 
-  useEffect(() => {
-    async function load() {
-      const response = await fetch("/api/world-events", { cache: "no-store" });
-      if (!response.ok) return;
-      const data: WorldEventsResponse = await response.json();
+  const load = useCallback(async () => {
+    try {
+      const loaded = await fetchWorldEvents();
       setNow(Date.now());
-      setEvents(data.events);
+      setEvents(loaded);
+      setFailed(false);
+    } catch {
+      setFailed(true);
     }
-
-    load();
   }, []);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is only set after the request
+    load();
+  }, [load]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(timer);
   }, []);
 
-  if (!events) return null;
+  function retry() {
+    setFailed(false);
+    load();
+  }
+
+  if (!events) {
+    return failed ? (
+      <div role="alert">
+        <p>Couldn&apos;t load world events.</p>
+        <button
+          type="button"
+          onClick={retry}
+          className="mt-3 cursor-pointer rounded-md border border-foreground/30 px-3 py-1.5 text-sm font-medium hover:bg-foreground/5"
+        >
+          Try again
+        </button>
+      </div>
+    ) : (
+      <p role="status">Loading world events…</p>
+    );
+  }
 
   const upcoming = events.filter((event) => Date.parse(event.schedule) > now);
+
+  if (upcoming.length === 0) {
+    return <p role="status">Nothing starting soon.</p>;
+  }
 
   return (
     <ul className="space-y-3">
