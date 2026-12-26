@@ -1,37 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { WorldEventCard } from "@/components/world-event-card";
 import { WorldEventFilters } from "@/components/world-event-filters";
 import { matchesFilters, NO_FILTERS } from "@/lib/filters";
-import type {
-  ScheduledWorldEvent,
-  WorldEventFilterOptions,
-  WorldEventsResponse,
-} from "@/types/world-events";
+import { useWorldEvents } from "@/lib/use-world-events";
+import type { ScheduledWorldEvent } from "@/types/world-events";
 
-const RETRY_DELAY_MS = 60 * 1000;
-const MIN_REFRESH_MS = 10 * 1000;
-const MAX_REFRESH_MS = 2 * 60 * 1000;
 const SOON_MS = 3 * 60 * 1000;
-
-async function fetchWorldEvents(): Promise<WorldEventsResponse> {
-  const response = await fetch("/api/world-events", { cache: "no-store" });
-  if (!response.ok) {
-    throw new Error(`World events request failed with ${response.status}`);
-  }
-  return response.json();
-}
-
-/** Just after the data expires, spread out so visitors don't all ask at once. */
-function getRefreshDelay(expiresAt: number): number {
-  // The limits keep refreshing sensible if the visitor's clock is wrong.
-  const untilExpiry = Math.min(
-    MAX_REFRESH_MS,
-    Math.max(MIN_REFRESH_MS, expiresAt - Date.now()),
-  );
-  return untilExpiry + 1000 + Math.random() * 2000;
-}
 
 /** Column spans on the 6-column grid. */
 function getCardSpan(isNext: boolean, nextCount: number): string {
@@ -52,54 +28,8 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
 }
 
 export function WorldEventsList() {
-  const [events, setEvents] = useState<ScheduledWorldEvent[] | null>(null);
-  const [filterOptions, setFilterOptions] = useState<WorldEventFilterOptions>({
-    difficulties: [],
-    lengths: [],
-  });
+  const { events, filterOptions, failed, now, retry } = useWorldEvents();
   const [filters, setFilters] = useState(NO_FILTERS);
-  const [failed, setFailed] = useState(false);
-  const [now, setNow] = useState(0);
-  // Changing this restarts loading, for the "Try again" button.
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-
-    async function load() {
-      let delay = RETRY_DELAY_MS;
-      try {
-        const data = await fetchWorldEvents();
-        if (cancelled) return;
-        setNow(Date.now());
-        setEvents(data.events);
-        setFilterOptions(data.filterOptions);
-        setFailed(false);
-        delay = getRefreshDelay(data.expiresAt);
-      } catch {
-        if (cancelled) return;
-        setFailed(true);
-      }
-      timer = setTimeout(load, delay);
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
-  }, [attempt]);
-
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  function retry() {
-    setFailed(false);
-    setAttempt((current) => current + 1);
-  }
 
   if (!events) {
     return failed ? (
@@ -146,7 +76,7 @@ export function WorldEventsList() {
       {failed && (
         <p role="alert" className="mb-4">
           Couldn&apos;t refresh, so this list may be out of date. Trying again
-          in a minute.
+          soon.
         </p>
       )}
       <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
@@ -156,7 +86,8 @@ export function WorldEventsList() {
           onChange={setFilters}
         />
         {upcoming.length === 0 ? (
-          <p role="status">Nothing starting soon.</p>
+          // After a failed refresh we don't know that, and the alert says so.
+          !failed && <p role="status">Nothing starting soon.</p>
         ) : matching.length === 0 ? (
           <p role="status">
             No events match your filters. Change or clear them to see more.

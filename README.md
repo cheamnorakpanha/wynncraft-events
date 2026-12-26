@@ -13,7 +13,7 @@ pnpm dev
 
 Then open http://localhost:3000.
 
-Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`.
+Other scripts: `pnpm build`, `pnpm start`, `pnpm lint`, `pnpm test`.
 
 ## Structure
 

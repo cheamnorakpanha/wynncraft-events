@@ -31,6 +31,7 @@ Use pnpm, not npm.
 - `pnpm dev` – run at http://localhost:3000
 - `pnpm build` – production build
 - `pnpm lint` – lint
+- `pnpm test` – automated tests, with mock data
 
 ## Git
 
