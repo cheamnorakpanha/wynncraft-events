@@ -10,6 +10,7 @@ import type {
 const RETRY_DELAY_MS = 60 * 1000;
 const MIN_REFRESH_MS = 10 * 1000;
 const MAX_REFRESH_MS = 2 * 60 * 1000;
+const SOON_MS = 3 * 60 * 1000;
 
 async function fetchWorldEvents(): Promise<WorldEventsResponse> {
   const response = await fetch("/api/world-events", { cache: "no-store" });
@@ -29,20 +30,22 @@ function getRefreshDelay(expiresAt: number): number {
   return untilExpiry + 1000 + Math.random() * 2000;
 }
 
-/**
- * Column spans on the 6-column grid. All cards share one list, so a card keeps
- * its open details when it moves up to "next".
- */
-function getCardSpan(index: number, nextCount: number): string {
-  if (index < nextCount) {
-    if (nextCount === 1) return "sm:col-span-6";
-    if (nextCount === 2) return "sm:col-span-3";
-    return "sm:col-span-3 lg:col-span-2";
-  }
-  // The first later event always starts a new row.
-  return index === nextCount
-    ? "sm:col-span-3 sm:col-start-1 lg:col-span-2 lg:col-start-1"
-    : "sm:col-span-3 lg:col-span-2";
+/** Column spans on the 6-column grid. */
+function getCardSpan(isNext: boolean, nextCount: number): string {
+  if (isNext && nextCount === 1) return "sm:col-span-6";
+  if (isNext && nextCount === 2) return "sm:col-span-3";
+  return "sm:col-span-3 lg:col-span-2";
+}
+
+function SectionHeading({ title, note }: { title: string; note?: string }) {
+  return (
+    <li className="mt-6 flex flex-wrap items-baseline gap-x-3 first:mt-0 sm:col-span-6">
+      <h2 className="font-heading text-3xl leading-tight font-semibold sm:text-4xl">
+        {title}
+      </h2>
+      {note && <p className="text-muted lining-nums">{note}</p>}
+    </li>
+  );
 }
 
 export function WorldEventsList() {
@@ -107,10 +110,26 @@ export function WorldEventsList() {
   }
 
   const upcoming = events.filter((event) => Date.parse(event.schedule) > now);
+  const isSoon = (event: ScheduledWorldEvent) =>
+    Date.parse(event.schedule) - now < SOON_MS;
   // Several events often start at the same minute, so "next" can be a group.
   const nextCount = upcoming.filter(
     (event) => event.schedule === upcoming[0].schedule,
   ).length;
+  const rest = upcoming.slice(nextCount);
+  const sections = [
+    { title: "Next up", events: upcoming.slice(0, nextCount) },
+    {
+      title: "Starting soon",
+      note: "In under 3 minutes",
+      events: rest.filter(isSoon),
+    },
+    {
+      title: "Starting later",
+      note: "In 3 minutes or more",
+      events: rest.filter((event) => !isSoon(event)),
+    },
+  ].filter((section) => section.events.length > 0);
 
   return (
     <>
@@ -124,16 +143,25 @@ export function WorldEventsList() {
         <p role="status">Nothing starting soon.</p>
       ) : (
         <ul className="grid grid-cols-1 items-start gap-4 sm:grid-cols-6">
-          {upcoming.map((event, index) => (
-            <WorldEventCard
-              key={`${event.internalName}-${event.schedule}`}
-              event={event}
-              now={now}
-              isNext={index < nextCount}
-              isWide={index === 0 && nextCount === 1}
-              className={getCardSpan(index, nextCount)}
-            />
-          ))}
+          {/* One flat list, so a card keeps its open details when it moves
+              to another section. */}
+          {sections.flatMap(({ title, note, events }, sectionIndex) => {
+            const isNext = sectionIndex === 0;
+            return [
+              <SectionHeading key={title} title={title} note={note} />,
+              ...events.map((event) => (
+                <WorldEventCard
+                  key={`${event.internalName}-${event.schedule}`}
+                  event={event}
+                  now={now}
+                  isNext={isNext}
+                  isSoon={isSoon(event)}
+                  isWide={isNext && nextCount === 1}
+                  className={getCardSpan(isNext, nextCount)}
+                />
+              )),
+            ];
+          })}
         </ul>
       )}
     </>

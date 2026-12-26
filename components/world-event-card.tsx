@@ -8,14 +8,13 @@ import { WorldEventDetails } from "@/components/world-event-details";
 import { formatCountdown, formatLabel } from "@/lib/format";
 import type { ScheduledWorldEvent } from "@/types/world-events";
 
-const SOON_MS = 3 * 60 * 1000;
-
 const difficultyLevels = { EASY: 1, MEDIUM: 2, HARD: 3 } as const;
 
 export function WorldEventCard({
   event,
   now,
   isNext,
+  isSoon,
   isWide,
   className = "",
 }: {
@@ -23,12 +22,13 @@ export function WorldEventCard({
   now: number;
   /** Shows a larger countdown for the next events to start. */
   isNext: boolean;
+  /** Highlights the card in green. */
+  isSoon: boolean;
   /** The card fills the row, so the name goes beside the countdown. */
   isWide: boolean;
   className?: string;
 }) {
   const remaining = Date.parse(event.schedule) - now;
-  const isSoon = remaining < SOON_MS;
 
   return (
     <li
@@ -43,9 +43,7 @@ export function WorldEventCard({
         }`}
       >
         <p>
-          <span className="block text-base text-muted">
-            {isNext ? "Next up, starts in" : "Starts in"}
-          </span>
+          <span className="block text-base text-muted">Starts in</span>
           <time
             dateTime={event.schedule}
             className={`block leading-none font-extrabold lining-nums tabular-nums ${
@@ -75,13 +73,13 @@ export function WorldEventCard({
             isWide ? "sm:col-span-1 sm:border-l-2 sm:border-line sm:pl-8" : ""
           }`}
         >
-          <h2
+          <h3
             className={`font-heading leading-tight font-semibold ${
               isWide ? "text-3xl sm:text-4xl" : isNext ? "text-3xl" : "text-2xl"
             }`}
           >
             {event.name}
-          </h2>
+          </h3>
           <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
             <span className="flex items-center gap-2">
               <DifficultyIcon level={difficultyLevels[event.difficulty]} />
