@@ -39,6 +39,6 @@ export type ScheduledWorldEvent = WorldEvent & { schedule: string };
 /** Response of our own /api/world-events route. */
 export interface WorldEventsResponse {
   events: ScheduledWorldEvent[];
-  /** When our server last fetched the Wynncraft API (ISO). */
-  fetchedAt: string;
+  /** How long until newer data should be available. */
+  refreshInMs: number;
 }

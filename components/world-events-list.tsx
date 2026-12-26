@@ -1,21 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { WorldEventCard } from "@/components/world-event-card";
 import type {
   ScheduledWorldEvent,
   WorldEventsResponse,
 } from "@/types/world-events";
 
-const REFRESH_INTERVAL_MS = 2 * 60 * 1000;
+const RETRY_DELAY_MS = 60 * 1000;
 
-async function fetchWorldEvents(): Promise<ScheduledWorldEvent[]> {
+async function fetchWorldEvents(): Promise<WorldEventsResponse> {
   const response = await fetch("/api/world-events", { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`World events request failed with ${response.status}`);
   }
-  const data: WorldEventsResponse = await response.json();
-  return data.events;
+  return response.json();
+}
+
+/** Just after the data expires, spread out so visitors don't all ask at once. */
+function getRefreshDelay(refreshInMs: number): number {
+  return refreshInMs + 1000 + Math.random() * 2000;
 }
 
 /**
@@ -38,24 +42,35 @@ export function WorldEventsList() {
   const [events, setEvents] = useState<ScheduledWorldEvent[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(0);
-
-  const load = useCallback(async () => {
-    try {
-      const loaded = await fetchWorldEvents();
-      setNow(Date.now());
-      setEvents(loaded);
-      setFailed(false);
-    } catch {
-      setFailed(true);
-    }
-  }, []);
+  // Changing this restarts loading, for the "Try again" button.
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- state is only set after the request
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+
+    async function load() {
+      let delay = RETRY_DELAY_MS;
+      try {
+        const data = await fetchWorldEvents();
+        if (cancelled) return;
+        setNow(Date.now());
+        setEvents(data.events);
+        setFailed(false);
+        delay = getRefreshDelay(data.refreshInMs);
+      } catch {
+        if (cancelled) return;
+        setFailed(true);
+      }
+      timer = setTimeout(load, delay);
+    }
+
     load();
-    const timer = setInterval(load, REFRESH_INTERVAL_MS);
-    return () => clearInterval(timer);
-  }, [load]);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [attempt]);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -64,7 +79,7 @@ export function WorldEventsList() {
 
   function retry() {
     setFailed(false);
-    load();
+    setAttempt((current) => current + 1);
   }
 
   if (!events) {
@@ -95,7 +110,7 @@ export function WorldEventsList() {
       {failed && (
         <p role="alert" className="mb-4 text-sm">
           Couldn&apos;t refresh, so this list may be out of date. Trying again
-          within 2 minutes.
+          in a minute.
         </p>
       )}
       {upcoming.length === 0 ? (

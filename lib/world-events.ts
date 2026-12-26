@@ -2,29 +2,52 @@ import { cacheLife } from "next/cache";
 import type {
   ScheduledWorldEvent,
   WorldEvent,
-  WorldEventsResponse,
 } from "@/types/world-events";
 
 const API_URL = "https://api.wynncraft.com/v3/map/world-events";
 
-/** Events that have a start time, soonest first. Cached for 2 minutes. */
-export async function getScheduledWorldEvents(): Promise<WorldEventsResponse> {
+const MAX_CACHE_SECONDS = 120;
+const MIN_CACHE_SECONDS = 5;
+
+/**
+ * Events that have a start time, soonest first.
+ *
+ * The API refreshes its data every 2 minutes and lists many events only about a
+ * minute before they start. So we cache until its data expires rather than for
+ * a fixed 2 minutes, which would add our delay on top of theirs.
+ */
+export async function getScheduledWorldEvents(): Promise<{
+  events: ScheduledWorldEvent[];
+  /** When the API's data expires, in epoch milliseconds. */
+  expiresAt: number;
+}> {
   "use cache";
-  // `expire` is a hard limit: past it, a request waits for fresh data instead
-  // of getting an old list whose events have all started. It has to be longer
-  // than `revalidate`, hence 119.
-  cacheLife({ stale: 30, revalidate: 119, expire: 120 });
 
   const response = await fetch(API_URL, { signal: AbortSignal.timeout(10_000) });
   if (!response.ok) {
     throw new Error(`Wynncraft API responded with ${response.status}`);
   }
 
+  const seconds = getRemainingSeconds(response.headers);
+  // `expire` is a hard limit: past it, a request waits for fresh data instead
+  // of getting an old list. It has to be longer than `revalidate`.
+  cacheLife({ stale: 30, revalidate: seconds - 1, expire: seconds });
+  const expiresAt = Date.now() + seconds * 1000;
+
   const events: WorldEvent[] = await response.json();
   return {
     events: events
       .filter((event): event is ScheduledWorldEvent => event.schedule !== null)
       .sort((a, b) => Date.parse(a.schedule) - Date.parse(b.schedule)),
-    fetchedAt: new Date().toISOString(),
+    expiresAt,
   };
+}
+
+/** Seconds until the API's own cached copy expires, from its cache headers. */
+function getRemainingSeconds(headers: Headers): number {
+  const maxAge = /max-age=(\d+)/.exec(headers.get("cache-control") ?? "")?.[1];
+  const age = Number(headers.get("age") ?? 0);
+  const remaining = Number(maxAge ?? MAX_CACHE_SECONDS) - age;
+  if (Number.isNaN(remaining)) return MAX_CACHE_SECONDS;
+  return Math.min(MAX_CACHE_SECONDS, Math.max(MIN_CACHE_SECONDS, remaining));
 }
