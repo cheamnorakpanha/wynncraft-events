@@ -1,7 +1,7 @@
 export default function Home() {
   return (
-    <main>
-      <h1>Wynncraft Events</h1>
+    <main className="p-8">
+      <h1 className="text-2xl font-bold">Wynncraft Events</h1>
       <p>Coming soon.</p>
     </main>
   );

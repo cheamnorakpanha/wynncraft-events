@@ -1,6 +1,6 @@
 # wynncraft-events
 
-A Next.js (App Router) + TypeScript project. Only the project structure is in place so far.
+A Next.js (App Router) + TypeScript + Tailwind CSS project. Only the project structure is in place so far.
 
 ## Getting started
 
