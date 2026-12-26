@@ -7,7 +7,7 @@ export async function GET() {
 
   try {
     const data = await getScheduledWorldEvents();
-    // Lets Vercel's CDN share one response between all visitors until the data
+    // Lets Netlify's CDN share one response between all visitors until the data
     // expires. The in-memory cache alone isn't shared between its servers.
     const secondsLeft = Math.floor((data.expiresAt - Date.now()) / 1000);
     return Response.json(data, {
