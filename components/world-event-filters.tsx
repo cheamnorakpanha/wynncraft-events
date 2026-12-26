@@ -29,7 +29,7 @@ export function WorldEventFilters({
     Number(filters.minLevel) > Number(filters.maxLevel);
 
   return (
-    <aside aria-label="Filters" className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto">
+    <aside aria-label="Filters" className="lg:sticky lg:top-4 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:[scrollbar-width:none]">
       <button
         type="button"
         aria-expanded={isOpen}
