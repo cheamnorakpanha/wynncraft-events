@@ -18,6 +18,22 @@ async function fetchWorldEvents(): Promise<ScheduledWorldEvent[]> {
   return data.events;
 }
 
+/**
+ * Column spans on the 6-column grid. All cards share one list, so a card keeps
+ * its open details when it moves up to "next".
+ */
+function getCardSpan(index: number, nextCount: number): string {
+  if (index < nextCount) {
+    if (nextCount === 1) return "sm:col-span-6";
+    if (nextCount === 2) return "sm:col-span-3";
+    return "sm:col-span-3 lg:col-span-2";
+  }
+  // The first later event always starts a new row.
+  return index === nextCount
+    ? "sm:col-span-3 sm:col-start-1 lg:col-span-2 lg:col-start-1"
+    : "sm:col-span-3 lg:col-span-2";
+}
+
 export function WorldEventsList() {
   const [events, setEvents] = useState<ScheduledWorldEvent[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -69,6 +85,10 @@ export function WorldEventsList() {
   }
 
   const upcoming = events.filter((event) => Date.parse(event.schedule) > now);
+  // Several events often start at the same minute, so "next" can be a group.
+  const nextCount = upcoming.filter(
+    (event) => event.schedule === upcoming[0].schedule,
+  ).length;
 
   return (
     <>
@@ -81,12 +101,14 @@ export function WorldEventsList() {
       {upcoming.length === 0 ? (
         <p role="status">Nothing starting soon.</p>
       ) : (
-        <ul className="space-y-3">
-          {upcoming.map((event) => (
+        <ul className="grid grid-cols-1 items-start gap-4 sm:grid-cols-6">
+          {upcoming.map((event, index) => (
             <WorldEventCard
               key={`${event.internalName}-${event.schedule}`}
               event={event}
               now={now}
+              isNext={index < nextCount}
+              className={getCardSpan(index, nextCount)}
             />
           ))}
         </ul>

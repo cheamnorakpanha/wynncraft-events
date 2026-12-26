@@ -11,33 +11,44 @@ const difficultyColors: Record<ScheduledWorldEvent["difficulty"], string> = {
 export function WorldEventCard({
   event,
   now,
+  isNext,
+  className = "",
 }: {
   event: ScheduledWorldEvent;
   now: number;
+  /** Highlights the card as one of the next events to start. */
+  isNext: boolean;
+  className?: string;
 }) {
   return (
-    <li className="rounded-lg border border-foreground/15 p-4">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-lg font-semibold">{event.name}</h2>
-          <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
-            <span>Level {event.level}</span>
-            <span className={difficultyColors[event.difficulty]}>
-              {formatLabel(event.difficulty)}
-            </span>
-            <span>{formatLabel(event.length)} length</span>
-          </p>
-        </div>
-        <p className="shrink-0 text-right">
-          <span className="block text-xs text-foreground/70">Starts in</span>
-          <time
-            dateTime={event.schedule}
-            className="text-2xl font-bold tabular-nums"
-          >
-            {formatCountdown(Date.parse(event.schedule) - now)}
-          </time>
-        </p>
-      </div>
+    <li
+      className={`rounded-lg border p-4 ${
+        isNext
+          ? "border-foreground/50 bg-foreground/5 sm:p-5"
+          : "border-foreground/15"
+      } ${className}`}
+    >
+      <p>
+        <span className="block text-xs text-foreground/70">
+          {isNext ? "Next up, starts in" : "Starts in"}
+        </span>
+        <time
+          dateTime={event.schedule}
+          className={`font-bold tabular-nums ${isNext ? "text-4xl" : "text-2xl"}`}
+        >
+          {formatCountdown(Date.parse(event.schedule) - now)}
+        </time>
+      </p>
+      <h2 className={`mt-2 font-semibold ${isNext ? "text-xl" : "text-lg"}`}>
+        {event.name}
+      </h2>
+      <p className="mt-1 flex flex-wrap gap-x-4 text-sm">
+        <span>Level {event.level}</span>
+        <span className={difficultyColors[event.difficulty]}>
+          {formatLabel(event.difficulty)}
+        </span>
+        <span>{formatLabel(event.length)} length</span>
+      </p>
       <WorldEventDetails event={event} />
     </li>
   );
