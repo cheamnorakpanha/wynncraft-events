@@ -6,7 +6,7 @@ export default function Home() {
     <main>
       <header className="relative h-64 overflow-hidden sm:h-96">
         <NightScene />
-        <div className="relative mx-auto max-w-6xl px-4 pt-6 sm:pt-12">
+        <div className="relative mx-auto max-w-7xl px-4 pt-6 sm:pt-12">
           <h1 className="title-block font-heading leading-none font-bold">
             <span className="block text-3xl sm:text-5xl">Upcoming </span>
             <span className="block text-5xl sm:text-7xl lg:text-8xl">
@@ -16,7 +16,7 @@ export default function Home() {
           <TitleOrnament />
         </div>
       </header>
-      <div className="relative mx-auto w-full max-w-6xl px-4 pt-2 pb-12">
+      <div className="relative mx-auto w-full max-w-7xl px-4 pt-2 pb-12">
         <WorldEventsList />
       </div>
     </main>

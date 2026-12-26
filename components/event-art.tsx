@@ -2,8 +2,8 @@ import type { ScheduledWorldEvent } from "@/types/world-events";
 
 /** Original art per difficulty: a camp, a ruined shrine and a dark fortress. */
 const scenes: Record<
-  ScheduledWorldEvent["difficulty"],
-  { back: string; front: string; glow: string; ground: string }
+  string,
+  { back: string; front: string; glow: string; ground: string } | undefined
 > = {
   EASY: {
     back: "M0 80V48H16V44H32V40H48V40H64V40H80V44H96V44H112V44H128V44H144V40H160V40H176V40H192V40H208V48H224V52H240V56H256V60H272V60H288V60H304V56H320V56H336V56H352V56H368V60H384V60H400V60H416V56H432V52H448V44H464V40H480V40H496V40H512V44H528V44H544V44H560V44H576V40H592V40H608V40H624V40H640V44H656V52H672V56H688V60H704V60H720V60H736V56H752V56H768V56H784V56H800V60H816V60H832V60H848V60H864V52H880V48H896V44H912V40H928V40H944V44H960V44H976V44H992V44H1008V40H1024V40H1040V36H1056V40H1072V44H1088V48H1104V56H1120V56H1136V60H1152V56H1168V56H1184V56H1200V80Z",
@@ -32,7 +32,7 @@ export function EventArt({
   event: ScheduledWorldEvent;
   className?: string;
 }) {
-  const scene = scenes[event.difficulty];
+  const scene = scenes[event.difficulty ?? ""];
   // Mirror about half of them, so neighbours with one difficulty still differ.
   const mirrored = event.name.length % 2 === 0;
 
@@ -44,10 +44,15 @@ export function EventArt({
         shapeRendering="crispEdges"
         className={`block size-full ${mirrored ? "-scale-x-100" : ""}`}
       >
-        <path fill="var(--art-back)" d={scene.back} />
-        <path fill="var(--art-front)" d={scene.front} />
-        <path fill="var(--accent)" d={scene.glow} />
-        <path fill="var(--panel)" d={scene.ground} />
+        {/* Just the sky when the difficulty is missing or new. */}
+        {scene && (
+          <>
+            <path fill="var(--art-back)" d={scene.back} />
+            <path fill="var(--art-front)" d={scene.front} />
+            <path fill="var(--accent)" d={scene.glow} />
+            <path fill="var(--panel)" d={scene.ground} />
+          </>
+        )}
       </svg>
     </div>
   );

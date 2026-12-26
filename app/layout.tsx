@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-dvh flex-col font-body text-lg">
         {children}
         <footer className="mt-auto border-t border-line">
-          <p className="mx-auto max-w-6xl px-4 py-6 text-base text-muted">
+          <p className="mx-auto max-w-7xl px-4 py-6 text-base text-muted">
             This is an unofficial fan site, not affiliated with Wynncraft or
             Mojang.
           </p>

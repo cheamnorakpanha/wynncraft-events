@@ -10,6 +10,9 @@ const API_URL = "https://api.wynncraft.com/v3/map/world-events";
 const MAX_CACHE_SECONDS = 120;
 const MIN_CACHE_SECONDS = 5;
 
+/** Only for sorting. Values the API adds later are listed after these. */
+const VALUE_ORDER = ["EASY", "SHORT", "MEDIUM", "HARD", "LONG"];
+
 /**
  * Events that have a start time, soonest first.
  *
@@ -36,8 +39,20 @@ export async function getScheduledWorldEvents(): Promise<WorldEventsResponse> {
     events: events
       .filter((event): event is ScheduledWorldEvent => event.schedule !== null)
       .sort((a, b) => Date.parse(a.schedule) - Date.parse(b.schedule)),
+    filterOptions: {
+      difficulties: getUniqueValues(events.map((event) => event.difficulty)),
+      lengths: getUniqueValues(events.map((event) => event.length)),
+    },
     expiresAt,
   };
+}
+
+function getUniqueValues(values: (string | null)[]): string[] {
+  const rank = (value: string) =>
+    VALUE_ORDER.includes(value) ? VALUE_ORDER.indexOf(value) : Infinity;
+  return [...new Set(values)]
+    .filter((value) => value !== null)
+    .sort((a, b) => (rank(a) === rank(b) ? 0 : rank(a) - rank(b)));
 }
 
 /** Seconds until the API's own cached copy expires, from its cache headers. */

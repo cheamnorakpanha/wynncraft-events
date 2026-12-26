@@ -8,7 +8,11 @@ import { WorldEventDetails } from "@/components/world-event-details";
 import { formatCountdown, formatLabel } from "@/lib/format";
 import type { ScheduledWorldEvent } from "@/types/world-events";
 
-const difficultyLevels = { EASY: 1, MEDIUM: 2, HARD: 3 } as const;
+const difficultyLevels: Record<string, 1 | 2 | 3 | undefined> = {
+  EASY: 1,
+  MEDIUM: 2,
+  HARD: 3,
+};
 
 export function WorldEventCard({
   event,
@@ -29,6 +33,7 @@ export function WorldEventCard({
   className?: string;
 }) {
   const remaining = Date.parse(event.schedule) - now;
+  const difficultyLevel = difficultyLevels[event.difficulty ?? ""];
 
   return (
     <li
@@ -65,7 +70,7 @@ export function WorldEventCard({
           Level{" "}
           <span className="relative flex size-14 items-center justify-center pb-1 text-2xl font-extrabold text-foreground lining-nums">
             <ShieldIcon />
-            <span className="relative">{event.level}</span>
+            <span className="relative">{event.level ?? "?"}</span>
           </span>
         </p>
         <div
@@ -81,14 +86,18 @@ export function WorldEventCard({
             {event.name}
           </h3>
           <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
-            <span className="flex items-center gap-2">
-              <DifficultyIcon level={difficultyLevels[event.difficulty]} />
-              {formatLabel(event.difficulty)}
-            </span>
-            <span className="flex items-center gap-2">
-              <HourglassIcon />
-              {formatLabel(event.length)} length
-            </span>
+            {event.difficulty !== null && (
+              <span className="flex items-center gap-2">
+                {difficultyLevel && <DifficultyIcon level={difficultyLevel} />}
+                {formatLabel(event.difficulty)}
+              </span>
+            )}
+            {event.length !== null && (
+              <span className="flex items-center gap-2">
+                <HourglassIcon />
+                {formatLabel(event.length)} length
+              </span>
+            )}
           </p>
         </div>
       </div>

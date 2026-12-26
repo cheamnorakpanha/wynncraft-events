@@ -22,9 +22,11 @@ export interface WorldEvent {
   name: string;
   internalName: string;
   lore: string;
-  difficulty: "EASY" | "MEDIUM" | "HARD";
-  level: number;
-  length: "SHORT" | "MEDIUM" | "LONG";
+  /** "EASY", "MEDIUM" or "HARD" so far. Never null so far, but handled. */
+  difficulty: string | null;
+  level: number | null;
+  /** "SHORT", "MEDIUM" or "LONG" so far. */
+  length: string | null;
   /** Reward names keyed by level, e.g. { "1": [...], "13": [...] } */
   rewardPerLevel: Record<string, string[]>;
   requirements: WorldEventRequirement[];
@@ -36,9 +38,16 @@ export interface WorldEvent {
 
 export type ScheduledWorldEvent = WorldEvent & { schedule: string };
 
+/** The values found across all events, scheduled or not. */
+export interface WorldEventFilterOptions {
+  difficulties: string[];
+  lengths: string[];
+}
+
 /** Response of our own /api/world-events route. */
 export interface WorldEventsResponse {
   events: ScheduledWorldEvent[];
+  filterOptions: WorldEventFilterOptions;
   /** When newer data should be available, in epoch milliseconds. */
   expiresAt: number;
 }

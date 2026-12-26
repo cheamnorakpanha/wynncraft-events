@@ -2,8 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { WorldEventCard } from "@/components/world-event-card";
+import { WorldEventFilters } from "@/components/world-event-filters";
+import { matchesFilters, NO_FILTERS } from "@/lib/filters";
 import type {
   ScheduledWorldEvent,
+  WorldEventFilterOptions,
   WorldEventsResponse,
 } from "@/types/world-events";
 
@@ -34,7 +37,7 @@ function getRefreshDelay(expiresAt: number): number {
 function getCardSpan(isNext: boolean, nextCount: number): string {
   if (isNext && nextCount === 1) return "sm:col-span-6";
   if (isNext && nextCount === 2) return "sm:col-span-3";
-  return "sm:col-span-3 lg:col-span-2";
+  return "sm:col-span-3 xl:col-span-2";
 }
 
 function SectionHeading({ title, note }: { title: string; note?: string }) {
@@ -50,6 +53,11 @@ function SectionHeading({ title, note }: { title: string; note?: string }) {
 
 export function WorldEventsList() {
   const [events, setEvents] = useState<ScheduledWorldEvent[] | null>(null);
+  const [filterOptions, setFilterOptions] = useState<WorldEventFilterOptions>({
+    difficulties: [],
+    lengths: [],
+  });
+  const [filters, setFilters] = useState(NO_FILTERS);
   const [failed, setFailed] = useState(false);
   const [now, setNow] = useState(0);
   // Changing this restarts loading, for the "Try again" button.
@@ -66,6 +74,7 @@ export function WorldEventsList() {
         if (cancelled) return;
         setNow(Date.now());
         setEvents(data.events);
+        setFilterOptions(data.filterOptions);
         setFailed(false);
         delay = getRefreshDelay(data.expiresAt);
       } catch {
@@ -112,13 +121,14 @@ export function WorldEventsList() {
   const upcoming = events.filter((event) => Date.parse(event.schedule) > now);
   const isSoon = (event: ScheduledWorldEvent) =>
     Date.parse(event.schedule) - now < SOON_MS;
+  const matching = upcoming.filter((event) => matchesFilters(event, filters));
   // Several events often start at the same minute, so "next" can be a group.
-  const nextCount = upcoming.filter(
-    (event) => event.schedule === upcoming[0].schedule,
+  const nextCount = matching.filter(
+    (event) => event.schedule === matching[0].schedule,
   ).length;
-  const rest = upcoming.slice(nextCount);
+  const rest = matching.slice(nextCount);
   const sections = [
-    { title: "Next up", events: upcoming.slice(0, nextCount) },
+    { title: "Next up", events: matching.slice(0, nextCount) },
     {
       title: "Starting soon",
       note: "In under 3 minutes",
@@ -139,31 +149,42 @@ export function WorldEventsList() {
           in a minute.
         </p>
       )}
-      {upcoming.length === 0 ? (
-        <p role="status">Nothing starting soon.</p>
-      ) : (
-        <ul className="grid grid-cols-1 items-start gap-4 sm:grid-cols-6">
-          {/* One flat list, so a card keeps its open details when it moves
-              to another section. */}
-          {sections.flatMap(({ title, note, events }, sectionIndex) => {
-            const isNext = sectionIndex === 0;
-            return [
-              <SectionHeading key={title} title={title} note={note} />,
-              ...events.map((event) => (
-                <WorldEventCard
-                  key={`${event.internalName}-${event.schedule}`}
-                  event={event}
-                  now={now}
-                  isNext={isNext}
-                  isSoon={isSoon(event)}
-                  isWide={isNext && nextCount === 1}
-                  className={getCardSpan(isNext, nextCount)}
-                />
-              )),
-            ];
-          })}
-        </ul>
-      )}
+      <div className="grid items-start gap-6 lg:grid-cols-[16rem_minmax(0,1fr)] lg:gap-8">
+        <WorldEventFilters
+          filters={filters}
+          options={filterOptions}
+          onChange={setFilters}
+        />
+        {upcoming.length === 0 ? (
+          <p role="status">Nothing starting soon.</p>
+        ) : matching.length === 0 ? (
+          <p role="status">
+            No events match your filters. Change or clear them to see more.
+          </p>
+        ) : (
+          <ul className="grid grid-cols-1 items-start gap-4 sm:grid-cols-6">
+            {/* One flat list, so a card keeps its open details when it moves
+                to another section. */}
+            {sections.flatMap(({ title, note, events }, sectionIndex) => {
+              const isNext = sectionIndex === 0;
+              return [
+                <SectionHeading key={title} title={title} note={note} />,
+                ...events.map((event) => (
+                  <WorldEventCard
+                    key={`${event.internalName}-${event.schedule}`}
+                    event={event}
+                    now={now}
+                    isNext={isNext}
+                    isSoon={isSoon(event)}
+                    isWide={isNext && nextCount === 1}
+                    className={getCardSpan(isNext, nextCount)}
+                  />
+                )),
+              ];
+            })}
+          </ul>
+        )}
+      </div>
     </>
   );
 }
