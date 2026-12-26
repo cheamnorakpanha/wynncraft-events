@@ -96,7 +96,7 @@ export function WorldEventsList() {
         <button
           type="button"
           onClick={retry}
-          className="mt-3 cursor-pointer rounded-md border border-foreground/30 px-3 py-1.5 text-sm font-medium hover:bg-foreground/5"
+          className="mt-4 cursor-pointer bg-accent px-5 py-2.5 font-bold text-background hover:bg-foreground"
         >
           Try again
         </button>
@@ -115,7 +115,7 @@ export function WorldEventsList() {
   return (
     <>
       {failed && (
-        <p role="alert" className="mb-4 text-sm">
+        <p role="alert" className="mb-4">
           Couldn&apos;t refresh, so this list may be out of date. Trying again
           in a minute.
         </p>
