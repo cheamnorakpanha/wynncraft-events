@@ -121,11 +121,12 @@ body {
 /* Carved-block lettering for the page title. */
 .title-block {
   text-shadow:
-    0 0.025em 0 #a79fc4,
-    0 0.05em 0 #857cab,
-    0 0.075em 0 #655c8f,
-    0 0.1em 0 #4a4273,
-    0 0.16em 0 #1a192b;
+    0 0.03em 0 #b3abcf,
+    0 0.06em 0 #9087b5,
+    0 0.09em 0 #6f669a,
+    0 0.12em 0 #51497c,
+    0 0.15em 0 #51497c,
+    0.02em 0.21em 0 #141322;
 }
 
 @keyframes twinkle {

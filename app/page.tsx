@@ -4,16 +4,20 @@ import { WorldEventsList } from "@/components/world-events-list";
 export default function Home() {
   return (
     <main>
-      <header className="relative h-64 overflow-hidden sm:h-96">
+      <header className="relative h-68 overflow-hidden sm:h-[max(22.5rem,19vw)]">
         <NightScene />
-        <div className="relative mx-auto max-w-7xl px-4 pt-6 sm:pt-12">
+        <div className="relative mx-auto max-w-7xl px-4 pt-6 sm:pt-10">
           <h1 className="title-block font-heading leading-none font-bold">
-            <span className="block text-3xl sm:text-5xl">Upcoming </span>
+            <span className="flex items-center gap-3 text-3xl sm:gap-5 sm:text-5xl">
+              Upcoming <TitleOrnament />
+            </span>
             <span className="block text-5xl sm:text-7xl lg:text-8xl">
               world events
             </span>
           </h1>
-          <TitleOrnament />
+          <p className="mt-4 max-w-52 leading-snug sm:mt-6 sm:max-w-none sm:text-xl">
+            Live countdowns to what&apos;s starting next in Wynncraft
+          </p>
         </div>
       </header>
       <div className="relative mx-auto w-full max-w-7xl px-4 pt-2 pb-12">
@@ -23,14 +27,14 @@ export default function Home() {
   );
 }
 
-/** A blocky rule with a gem, under the title. */
+/** A blocky rule with a gem, beside the title's first word. */
 function TitleOrnament() {
   return (
     <svg
       aria-hidden="true"
       viewBox="0 0 120 10"
       shapeRendering="crispEdges"
-      className="mt-4 h-4 w-48 sm:mt-6 sm:h-5 sm:w-60"
+      className="h-2.5 w-28 sm:h-3.5 sm:w-36 lg:h-5 lg:w-60"
     >
       <path
         fill="var(--foreground)"
