@@ -130,6 +130,7 @@ export function WorldEventsList() {
               event={event}
               now={now}
               isNext={index < nextCount}
+              isWide={index === 0 && nextCount === 1}
               className={getCardSpan(index, nextCount)}
             />
           ))}

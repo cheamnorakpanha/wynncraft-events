@@ -3,6 +3,7 @@
 :root {
   --background: #1a192b; /* twilight */
   --panel: #252339;
+  --panel-top: #35315a;
   --line: #57527a;
   --foreground: #f3ecdc; /* parchment */
   --muted: #c6bfd3;
@@ -32,21 +33,34 @@ body {
 }
 
 /*
- * A quest-board notice with cut corners. The element itself is the frame, and
- * ::before is the panel on top of it, because a border can't follow clip-path.
+ * A quest-board notice with stepped, block-like corners. The element itself is
+ * the frame, and ::before is the panel on top of it, because a border can't
+ * follow clip-path.
  */
 .notice {
-  --cut: 14px;
-  --frame: 2px;
+  --s: 6px;
+  --frame: 3px;
   --shape: polygon(
-    var(--cut) 0,
-    calc(100% - var(--cut)) 0,
-    100% var(--cut),
-    100% calc(100% - var(--cut)),
-    calc(100% - var(--cut)) 100%,
-    var(--cut) 100%,
-    0 calc(100% - var(--cut)),
-    0 var(--cut)
+    calc(var(--s) * 2) 0,
+    calc(100% - var(--s) * 2) 0,
+    calc(100% - var(--s) * 2) var(--s),
+    calc(100% - var(--s)) var(--s),
+    calc(100% - var(--s)) calc(var(--s) * 2),
+    100% calc(var(--s) * 2),
+    100% calc(100% - var(--s) * 2),
+    calc(100% - var(--s)) calc(100% - var(--s) * 2),
+    calc(100% - var(--s)) calc(100% - var(--s)),
+    calc(100% - var(--s) * 2) calc(100% - var(--s)),
+    calc(100% - var(--s) * 2) 100%,
+    calc(var(--s) * 2) 100%,
+    calc(var(--s) * 2) calc(100% - var(--s)),
+    var(--s) calc(100% - var(--s)),
+    var(--s) calc(100% - var(--s) * 2),
+    0 calc(100% - var(--s) * 2),
+    0 calc(var(--s) * 2),
+    var(--s) calc(var(--s) * 2),
+    var(--s) var(--s),
+    calc(var(--s) * 2) var(--s)
   );
   position: relative;
   isolation: isolate;
@@ -59,15 +73,28 @@ body {
   position: absolute;
   inset: var(--frame);
   z-index: -1;
-  background: var(--panel);
+  background: linear-gradient(var(--panel-top), var(--panel) 7rem);
   clip-path: var(--shape);
 }
 
 .notice-soon {
-  --frame: 4px;
+  --panel: #263432;
+  --panel-top: #38533c;
   background: var(--accent);
 }
 
-.notice-soon::before {
-  background: color-mix(in srgb, var(--accent) 12%, var(--panel));
+@keyframes beacon {
+  50% {
+    opacity: 0.65;
+  }
+}
+
+.beacon-light {
+  animation: beacon 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .beacon-light {
+    animation: none;
+  }
 }

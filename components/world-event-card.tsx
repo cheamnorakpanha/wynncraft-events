@@ -1,19 +1,29 @@
+import {
+  DifficultyIcon,
+  HourglassIcon,
+  ShieldIcon,
+} from "@/components/icons";
 import { WorldEventDetails } from "@/components/world-event-details";
 import { formatCountdown, formatLabel } from "@/lib/format";
 import type { ScheduledWorldEvent } from "@/types/world-events";
 
 const SOON_MS = 3 * 60 * 1000;
 
+const difficultyLevels = { EASY: 1, MEDIUM: 2, HARD: 3 } as const;
+
 export function WorldEventCard({
   event,
   now,
   isNext,
+  isWide,
   className = "",
 }: {
   event: ScheduledWorldEvent;
   now: number;
   /** Shows a larger countdown for the next events to start. */
   isNext: boolean;
+  /** The card fills the row, so the name goes beside the countdown. */
+  isWide: boolean;
   className?: string;
 }) {
   const remaining = Date.parse(event.schedule) - now;
@@ -21,35 +31,67 @@ export function WorldEventCard({
 
   return (
     <li
-      className={`notice p-5 ${isNext ? "sm:p-6" : ""} ${
+      className={`notice p-5 ${isNext ? "sm:p-7" : ""} ${
         isSoon ? "notice-soon" : ""
       } ${className}`}
     >
-      <p>
-        <span className="block text-base text-muted">
-          {isNext ? "Next up, starts in" : "Starts in"}
-        </span>
-        <time
-          dateTime={event.schedule}
-          className={`block leading-none font-extrabold lining-nums tabular-nums ${
-            isNext ? "text-7xl" : "text-5xl"
-          } ${isSoon ? "text-accent" : ""}`}
-        >
-          {formatCountdown(remaining)}
-        </time>
-      </p>
-      <h2
-        className={`mt-3 font-heading leading-tight font-semibold ${
-          isNext ? "text-3xl" : "text-2xl"
+      <div
+        className={`grid grid-cols-[1fr_auto] gap-x-3 gap-y-4 ${
+          isWide ? "sm:grid-cols-[auto_1fr_auto] sm:items-center sm:gap-x-8" : ""
         }`}
       >
-        {event.name}
-      </h2>
-      <p className="mt-1 flex flex-wrap gap-x-4 lining-nums">
-        <span>Level {event.level}</span>
-        <span>{formatLabel(event.difficulty)}</span>
-        <span>{formatLabel(event.length)} length</span>
-      </p>
+        <p>
+          <span className="block text-base text-muted">
+            {isNext ? "Next up, starts in" : "Starts in"}
+          </span>
+          <time
+            dateTime={event.schedule}
+            className={`block leading-none font-extrabold lining-nums tabular-nums ${
+              isWide
+                ? "text-6xl sm:text-8xl"
+                : isNext
+                  ? "text-6xl"
+                  : "text-5xl"
+            } ${isSoon ? "text-accent" : ""}`}
+          >
+            {formatCountdown(remaining)}
+          </time>
+        </p>
+        <p
+          className={`flex flex-col items-center text-base text-muted ${
+            isWide ? "sm:order-last" : ""
+          }`}
+        >
+          Level{" "}
+          <span className="relative flex size-14 items-center justify-center pb-1 text-2xl font-extrabold text-foreground lining-nums">
+            <ShieldIcon />
+            <span className="relative">{event.level}</span>
+          </span>
+        </p>
+        <div
+          className={`col-span-2 ${
+            isWide ? "sm:col-span-1 sm:border-l-2 sm:border-line sm:pl-8" : ""
+          }`}
+        >
+          <h2
+            className={`font-heading leading-tight font-semibold ${
+              isWide ? "text-3xl sm:text-4xl" : isNext ? "text-3xl" : "text-2xl"
+            }`}
+          >
+            {event.name}
+          </h2>
+          <p className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1">
+            <span className="flex items-center gap-2">
+              <DifficultyIcon level={difficultyLevels[event.difficulty]} />
+              {formatLabel(event.difficulty)}
+            </span>
+            <span className="flex items-center gap-2">
+              <HourglassIcon />
+              {formatLabel(event.length)} length
+            </span>
+          </p>
+        </div>
+      </div>
       <WorldEventDetails event={event} />
     </li>
   );
