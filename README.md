@@ -2,6 +2,8 @@
 
 See which Wynncraft world events start next, with live countdowns and alerts.
 
+![The site on a desktop: filters on the left, and cards for the next world events with live countdowns](docs/screenshot.png)
+
 ## Features
 
 - Upcoming world events, soonest first, with live countdowns
