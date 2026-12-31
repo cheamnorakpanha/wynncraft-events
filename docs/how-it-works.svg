@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 570" role="img" aria-labelledby="t d" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="17" fill="#c6bfd3">
+  <title id="t">How Wynncraft Events works</title>
+  <desc id="d">The browser asks this site's server for events. The server asks the Wynncraft API only when its saved copy has expired, then returns the scheduled events. The browser shows countdowns, filters and alerts, and asks again when the data expires.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#8edb6b"/></marker>
+  </defs>
+  <rect width="1000" height="570" rx="12" fill="#1a192b"/>
+
+  <g fill="#252339" stroke="#57527a" stroke-width="3">
+    <rect x="30" y="30" width="250" height="210"/>
+    <rect x="375" y="30" width="250" height="210"/>
+    <rect x="720" y="30" width="250" height="210"/>
+    <rect x="30" y="325" width="940" height="215"/>
+  </g>
+
+  <g font-size="22" font-weight="700" fill="#f3ecdc">
+    <text x="50" y="68">Your browser</text>
+    <text x="395" y="68">This site's server</text>
+    <text x="740" y="68">Wynncraft API</text>
+    <text x="50" y="365">On the page</text>
+  </g>
+
+  <g font-family="Consolas, Menlo, monospace" font-size="16" fill="#8edb6b">
+    <text x="395" y="98">/api/world-events</text>
+    <text x="740" y="98">/v3/map/world-events</text>
+  </g>
+
+  <text x="50" y="98">Never calls the</text>
+  <text x="50" y="121">Wynncraft API directly</text>
+
+  <text x="395" y="137">Saves the response for</text>
+  <text x="395" y="160">up to 2 minutes</text>
+  <text x="395" y="195">Keeps events with a start</text>
+  <text x="395" y="218">time, soonest first</text>
+
+  <text x="740" y="137">Public, no key needed</text>
+  <text x="740" y="172">Lists starts in the next</text>
+  <text x="740" y="195">15 minutes</text>
+
+  <g stroke="#8edb6b" stroke-width="3" fill="none" marker-end="url(#a)">
+    <path d="M286 105H367"/>
+    <path d="M631 105H712" stroke-dasharray="8 6"/>
+    <path d="M714 200H633"/>
+    <path d="M369 200H288"/>
+    <path d="M155 246V317"/>
+  </g>
+
+  <g fill="#8edb6b">
+    <circle cx="327" cy="80" r="14"/><circle cx="672" cy="80" r="14"/>
+    <circle cx="672" cy="175" r="14"/><circle cx="327" cy="175" r="14"/>
+    <circle cx="130" cy="282" r="14"/>
+  </g>
+  <g fill="#1a192b" font-weight="700" text-anchor="middle">
+    <text x="327" y="86">1</text><text x="672" y="86">2</text>
+    <text x="672" y="181">3</text><text x="327" y="181">4</text>
+    <text x="130" y="288">5</text>
+  </g>
+  <g font-size="16" text-anchor="middle">
+    <text x="327" y="129">Request</text>
+    <text x="672" y="129">If expired</text>
+    <text x="672" y="224">All events</text>
+    <text x="327" y="224">Scheduled</text>
+  </g>
+
+  <g fill="#38325f">
+    <rect x="50" y="385" width="287" height="90"/>
+    <rect x="357" y="385" width="286" height="90"/>
+    <rect x="663" y="385" width="287" height="90"/>
+  </g>
+  <g font-size="18" font-weight="700" fill="#f3ecdc">
+    <text x="68" y="418">Countdowns</text>
+    <text x="375" y="418">Filters</text>
+    <text x="681" y="418">Alerts</text>
+  </g>
+  <text x="68" y="448">Updated every second</text>
+  <text x="375" y="448">Name, level, difficulty, length</text>
+  <text x="681" y="448">1 minute before the start</text>
+  <text x="50" y="514">When the data expires, the page asks for events again from step 1.</text>
+</svg>
